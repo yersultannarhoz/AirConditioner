@@ -1,0 +1,110 @@
+{
+  "source": {
+    "website": "Kaspi.kz",
+    "catalog_url": "https://kaspi.kz/shop/almaty/c/air%20conditioners/",
+    "listing_endpoint": "https://kaspi.kz/yml/product-view/pl/filters",
+    "listing_filter": ":category:Air conditioners:availableInZones:Magnum_ZONE1:Air conditioners*Type:сплит-система:Air conditioners*Installation method:настенный",
+    "listing_sort": "relevance",
+    "city": "Almaty",
+    "currency": "KZT"
+  },
+  "parameters": {
+    "max_products": 15,
+    "crawl_delay_seconds": 10.0,
+    "respect_visit_time": false,
+    "collect_sellers_count": false,
+    "sellers_count_collected": 0
+  },
+  "last_run": {
+    "mode": "products",
+    "started_at_utc": "2026-11-30T10:11:27+00:00",
+    "finished_at_utc": "2026-11-30T10:13:47+00:00",
+    "duration_minutes": 2.3,
+    "requests_sent_this_run": 15,
+    "failed_requests_this_run": 0,
+    "listing_cards_available": 19
+  },
+  "checkpoint": {
+    "processed_products": 15,
+    "excluded_products": 0,
+    "products_without_detail_page": 0,
+    "exclusion_reasons": {}
+  },
+  "validation": {
+    "total_products": 15,
+    "unique_products": 15,
+    "duplicate_products": 0,
+    "number_of_columns": 33,
+    "missing_values_by_column": {
+      "product_id": 0,
+      "name": 0,
+      "brand": 0,
+      "model": 0,
+      "price_kzt": 0,
+      "rating": 0,
+      "reviews_count": 0,
+      "sellers_count": 15,
+      "product_url": 0,
+      "conditioner_type": 0,
+      "installation_type": 0,
+      "inverter": 0,
+      "cooling_capacity_btu": 0,
+      "room_area_m2": 0,
+      "cooling_power_w": 0,
+      "heating_power_w": 4,
+      "cooling_consumption_w": 3,
+      "heating_consumption_w": 3,
+      "energy_efficiency_class": 0,
+      "noise_level_db": 0,
+      "refrigerant": 1,
+      "wifi": 0,
+      "heating_supported": 0,
+      "dehumidification": 5,
+      "installation_kit": 0,
+      "min_operating_temp_c": 1,
+      "max_operating_temp_c": 1,
+      "warranty_months": 15,
+      "country_of_origin": 0,
+      "color": 0,
+      "city": 0,
+      "scraped_at": 0,
+      "raw_specifications": 0
+    },
+    "prices_collected": 15,
+    "collection_started_utc": "2026-11-30T10:11:28+00:00",
+    "collection_finished_utc": "2026-11-30T10:13:47+00:00"
+  },
+  "checks": {
+    "has_rows": true,
+    "expected_columns_in_order": true,
+    "product_ids_unique": true,
+    "names_present": true,
+    "prices_positive_when_present": true,
+    "urls_contain_product_id": true,
+    "no_placeholder_strings_for_missing": true,
+    "all_wall_mounted": true,
+    "all_split_systems": true,
+    "city_is_almaty": true
+  },
+  "output_csv": "data/raw/air_conditioners_pilot.csv",
+  "limitations": [
+    "Data reflect a single snapshot of the Almaty catalog at collection time; prices and seller counts change daily.",
+    "price_kzt is the lowest current offer shown in the catalog for Almaty, not a manufacturer list price.",
+    "Specifications are entered by Kaspi/sellers; some are missing or contain obvious entry errors. Values are stored as published (no correction).",
+    "model is derived from the product name because Kaspi has no separate model field.",
+    "wifi is taken from the 'Управление с мобильного устройства' (smartphone control) feature when no explicit Wi-Fi feature exists.",
+    "Requests were limited to one every 10 seconds (robots.txt Crawl-delay), which limits how many products can be collected in a reasonable time.",
+    "Product selection relies on Kaspi's own catalog filters (Type = split system, Installation method = wall-mounted) plus name keyword exclusions."
+  ],
+  "runs": [
+    {
+      "mode": "products",
+      "started_at_utc": "2026-11-30T10:11:27+00:00",
+      "finished_at_utc": "2026-11-30T10:13:47+00:00",
+      "duration_minutes": 2.3,
+      "requests_sent_this_run": 15,
+      "failed_requests_this_run": 0,
+      "listing_cards_available": 19
+    }
+  ]
+}

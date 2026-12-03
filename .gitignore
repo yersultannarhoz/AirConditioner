@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs and intermediate scraping files
+logs/*.log
+data/raw/checkpoint_*.jsonl
+data/raw/listing_cards*.json
+data/raw/sellers_counts*.jsonl
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Run output of background collections
+logs/*.out
