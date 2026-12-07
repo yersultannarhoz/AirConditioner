@@ -3,6 +3,8 @@ requests>=2.32
 beautifulsoup4>=4.12
 pandas>=2.2
 numpy>=2.0
+matplotlib>=3.9
+seaborn>=0.13
 # Only used once during website analysis to observe the catalog page's own
 # network requests (the scraper itself does not need a browser).
 playwright>=1.45

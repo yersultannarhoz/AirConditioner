@@ -4,8 +4,8 @@ Academic project for *Python for Data Engineering*. The goal is to analyse the a
 
 | Week | Stage | Status |
 |---|---|---|
-| 11 | Data scraping (this stage) | implemented |
-| 12 | Matplotlib & Seaborn | – |
+| 11 | Data scraping | implemented |
+| 12 | Matplotlib & Seaborn: exploratory data analysis | implemented |
 | 13 | Data preprocessing | – |
 | 14 | Scikit-learn | – |
 | 15 | Final project | – |
@@ -38,15 +38,19 @@ The scraper uses only `requests`, `BeautifulSoup` and `json`; it doesn't need a 
 ```
 data/raw/air_conditioners_raw.csv    final dataset (created by the scraper)
 data/raw/samples/                    real responses saved during the website analysis
-notebooks/01_data_scraping.ipynb     documentation notebook
+notebooks/01_data_scraping.ipynb     Week 11: how the data was collected
+notebooks/02_eda.ipynb               Week 12: exploratory data analysis (14 plots)
 src/config.py                        all settings (URLs, filters, delays, columns)
 src/scraper.py                       network, rate limiting, retries, checkpoints, CLI
 src/parser.py                        pure parsing functions (no network)
 src/validation.py                    data quality summary and checks
+src/eda.py                           typed analysis view and helpers for the EDA
 tests/                               pytest unit tests for parsing and validation
-tools/build_notebook.py              generates the notebook (then run it with nbconvert --execute)
+tools/build_notebook.py              generates notebook 01 (then run it with nbconvert --execute)
+tools/build_eda_notebook.py          generates notebook 02
 reports/collection_report.json       statistics of the collection (created by the scraper)
 reports/data_dictionary.md           description of every column
+reports/figures/                     the 14 EDA figures as PNG
 logs/scraper.log                     collection log
 ```
 
@@ -82,6 +86,22 @@ Useful options: `--ignore-visit-time` (don't wait for the robots.txt window), `-
 **Runtime.** Each request takes 10 s. The whole catalog (about 1,830 products plus about 155 listing pages) needs about 2,000 requests, roughly 5.5 hours. The sellers pass adds another ~5 hours, which is longer than one Visit-time window, so a pass that respects the window continues the next day. `--max-products N` collects fewer products.
 
 **Interruptions.** Every product is appended to `data/raw/checkpoint_products.jsonl` as soon as it is parsed. The listing snapshot is saved to `data/raw/listing_cards.json`. Re-running the same command resumes where the previous run stopped. Delete these files to start from scratch.
+
+## Exploratory data analysis (Week 12)
+
+```bash
+python tools/build_eda_notebook.py notebooks/02_eda.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/02_eda.ipynb
+```
+
+`notebooks/02_eda.ipynb` has 14 plots of different types (bar, histogram + KDE, count, 100 % stacked bar, box, split violin, scatter, regression, ECDF, line with interval band, boxen, heatmap, pair plot). Each one is followed by its observations. The raw CSV is not changed; cleaning decisions are listed as recommendations for Week 13.
+
+Main findings:
+* Price is right-skewed (median 229 thousand KZT); log(price) is nearly symmetric.
+* Size drives price: room area (Spearman 0.61) and capacity (0.52), which are strongly collinear (0.85).
+* Inverter models cost 20–45 % more than non-inverter models of the same capacity; Wi-Fi models are also more expensive.
+* 121 brands; the 10 largest cover about half of the products.
+* EDA found 2 Polair cold-room units that passed the Week 11 filter, plus seller entry errors (units in kW, BTU in thousands) to fix in Week 13.
 
 ## Data documentation
 
