@@ -6,7 +6,7 @@ Academic project for *Python for Data Engineering*. The goal is to analyse the a
 |---|---|---|
 | 11 | Data scraping | implemented |
 | 12 | Matplotlib & Seaborn: exploratory data analysis | implemented |
-| 13 | Data preprocessing | – |
+| 13 | Data preprocessing | implemented |
 | 14 | Scikit-learn | – |
 | 15 | Final project | – |
 
@@ -40,17 +40,25 @@ data/raw/air_conditioners_raw.csv    final dataset (created by the scraper)
 data/raw/samples/                    real responses saved during the website analysis
 notebooks/01_data_scraping.ipynb     Week 11: how the data was collected
 notebooks/02_eda.ipynb               Week 12: exploratory data analysis (14 plots)
+notebooks/03_preprocessing.ipynb     Week 13: outliers, missing values, categorical data, new features
+notebooks/lecture13_exercises.ipynb  Week 13: Lecture 13 code, exercises 1-2, self-check answers
+data/processed/                      clean table and numeric model table (created by notebook 03)
 src/config.py                        all settings (URLs, filters, delays, columns)
 src/scraper.py                       network, rate limiting, retries, checkpoints, CLI
 src/parser.py                        pure parsing functions (no network)
 src/validation.py                    data quality summary and checks
 src/eda.py                           typed analysis view and helpers for the EDA
+src/preprocessing.py                 Week 13 cleaning, imputation, encoding, features, data contract
 tests/                               pytest unit tests for parsing and validation
 tools/build_notebook.py              generates notebook 01 (then run it with nbconvert --execute)
 tools/build_eda_notebook.py          generates notebook 02
+tools/build_preprocessing_notebook.py  generates notebook 03
+tools/build_lecture13_notebook.py    generates the Lecture 13 exercises notebook
 reports/collection_report.json       statistics of the collection (created by the scraper)
-reports/data_dictionary.md           description of every column
-reports/figures/                     the 14 EDA figures as PNG
+reports/data_dictionary.md           description of every raw column
+reports/data_dictionary_processed.md description of the processed files
+reports/preprocessing_report.json    every preprocessing rule and the rows it changed
+reports/figures/                     EDA figures 01-14 and preprocessing figures 15-19 as PNG
 logs/scraper.log                     collection log
 ```
 
@@ -102,6 +110,24 @@ Main findings:
 * Inverter models cost 20–45 % more than non-inverter models of the same capacity; Wi-Fi models are also more expensive.
 * 121 brands; the 10 largest cover about half of the products.
 * EDA found 2 Polair cold-room units that passed the Week 11 filter, plus seller entry errors (units in kW, BTU in thousands) to fix in Week 13.
+
+## Data preprocessing (Week 13)
+
+```bash
+python tools/build_preprocessing_notebook.py notebooks/03_preprocessing.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/03_preprocessing.ipynb
+python tools/build_lecture13_notebook.py notebooks/lecture13_exercises.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/lecture13_exercises.ipynb
+```
+
+`notebooks/03_preprocessing.ipynb` follows the order of Lecture 13 and covers the four parts of Task 8. Output: `data/processed/air_conditioners_clean.csv` (1,824 × 64, readable) and `data/processed/air_conditioners_model_ready.csv` (1,824 × 88, numeric, not scaled). Both pass a data contract before they are saved.
+
+1. **Outliers.** IQR rule vs z-score on price and log(price); drop / cap / flag compared. The 6 log-price outliers are real premium units, so they are **flagged** (`price_outlier`), not removed. Technical outliers were mostly unit mistakes: 43 capacities (entered in thousands or in watts) and 40 power values (in kW) were rescaled; values that contradict physics (cooling power vs capacity, efficiency outside 2–6, setpoint ranges stored as operating temperatures) became NaN. 3 rows were dropped (2 cold-room units, 1 listing with contradictory specifications).
+2. **Missing values.** Deletion: `dropna()` would keep 0 rows (19 % even on the technical columns only), and gaps depend on the brand, so only columns are dropped (1 empty, 3 constant). Zero fill: no heating mode → 0 W; unpublished yes/no features → 0 with an indicator. Mean: noise level. Median: rating (0 = "not rated" converted first). Group-wise median by capacity band or inverter: power consumption, heating power, temperatures, unit weight, pipe length. Defaults: the mode for energy class, `unknown` for country and refrigerant, room area × 343 BTU/m² for capacity, capacity × 0.293 for cooling power, inverter from the product name.
+3. **Categorical data.** Energy class → ordinal rank; refrigerant (7 spellings → 4 groups), country, colour, capacity band and brand (22 brands with ≥ 20 products + Other) → one-hot; brand frequency as a number. `OneHotEncoder(handle_unknown="ignore")` and `StandardScaler` are fitted on the first collection day only to show leakage-free fitting.
+4. **New features (16).** EER, BTU per m², operating temperature range, low-temperature heating, outdoor unit weight and pipe length parsed from `raw_specifications`, number of functions, installation-kit and gift bundles from the name, popularity transforms, brand frequency, collection day. Outdoor unit weight correlates with log(price) as strongly as capacity (Spearman 0.61).
+
+See [`reports/data_dictionary_processed.md`](reports/data_dictionary_processed.md).
 
 ## Data documentation
 

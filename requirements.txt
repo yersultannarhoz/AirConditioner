@@ -5,6 +5,8 @@ pandas>=2.2
 numpy>=2.0
 matplotlib>=3.9
 seaborn>=0.13
+# Week 13 preprocessing (OneHotEncoder, StandardScaler) and Week 14 models
+scikit-learn>=1.5
 # Only used once during website analysis to observe the catalog page's own
 # network requests (the scraper itself does not need a browser).
 playwright>=1.45

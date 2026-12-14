@@ -17,6 +17,10 @@ LOGS_DIR = PROJECT_ROOT / "logs"
 
 RAW_CSV_PATH = DATA_RAW_DIR / "air_conditioners_raw.csv"
 PILOT_CSV_PATH = DATA_RAW_DIR / "air_conditioners_pilot.csv"
+# Week 13 preprocessing output (the raw CSV is never changed).
+CLEAN_CSV_PATH = DATA_PROCESSED_DIR / "air_conditioners_clean.csv"
+MODEL_READY_CSV_PATH = DATA_PROCESSED_DIR / "air_conditioners_model_ready.csv"
+PREPROCESSING_REPORT_PATH = REPORTS_DIR / "preprocessing_report.json"
 # Intermediate results: one JSON object per line, appended after every product.
 CHECKPOINT_PATH = DATA_RAW_DIR / "checkpoint_products.jsonl"
 LISTING_CACHE_PATH = DATA_RAW_DIR / "listing_cards.json"

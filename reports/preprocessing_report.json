@@ -1,0 +1,390 @@
+{
+  "input": "data/raw/air_conditioners_raw.csv",
+  "rows_in": 1827,
+  "rows_out": 1824,
+  "clean_columns": 64,
+  "model_ready_columns": 88,
+  "model_features": 84,
+  "price_outliers_flagged": 6,
+  "contract_errors": [],
+  "steps": [
+    {
+      "step": "drop rows",
+      "column": "brand",
+      "rows": 2,
+      "action": "cold-room refrigeration units (Polair), not air conditioners"
+    },
+    {
+      "step": "drop rows",
+      "column": "price_kzt",
+      "rows": 1,
+      "action": "price below 40,000 KZT and specifications that contradict each other"
+    },
+    {
+      "step": "drop rows",
+      "column": "product_id",
+      "rows": 0,
+      "action": "duplicate product id"
+    },
+    {
+      "step": "fix units",
+      "column": "cooling_capacity_btu",
+      "rows": 5,
+      "action": "thousands of BTU -> BTU (x1000)"
+    },
+    {
+      "step": "fix units",
+      "column": "cooling_capacity_btu",
+      "rows": 38,
+      "action": "watts -> BTU (x3.412)"
+    },
+    {
+      "step": "invalid -> NaN",
+      "column": "cooling_capacity_btu",
+      "rows": 3,
+      "action": "outside 5,000-40,000 BTU or does not match the room area"
+    },
+    {
+      "step": "fix units",
+      "column": "cooling_power_w",
+      "rows": 11,
+      "action": "kW -> W (x1000)"
+    },
+    {
+      "step": "fix units",
+      "column": "heating_power_w",
+      "rows": 11,
+      "action": "kW -> W (x1000)"
+    },
+    {
+      "step": "fix units",
+      "column": "cooling_consumption_w",
+      "rows": 9,
+      "action": "kW -> W (x1000)"
+    },
+    {
+      "step": "fix units",
+      "column": "heating_consumption_w",
+      "rows": 9,
+      "action": "kW -> W (x1000)"
+    },
+    {
+      "step": "invalid -> NaN",
+      "column": "cooling_power_w",
+      "rows": 443,
+      "action": "does not match capacity (often the consumption or BTU was entered)"
+    },
+    {
+      "step": "invalid -> NaN",
+      "column": "heating_power_w",
+      "rows": 234,
+      "action": "does not match capacity"
+    },
+    {
+      "step": "invalid -> NaN",
+      "column": "cooling_consumption_w",
+      "rows": 86,
+      "action": "efficiency (capacity / consumption) outside 2-6"
+    },
+    {
+      "step": "invalid -> NaN",
+      "column": "heating_consumption_w",
+      "rows": 54,
+      "action": "efficiency (capacity / consumption) outside 2-6"
+    },
+    {
+      "step": "invalid -> NaN",
+      "column": "noise_level_db",
+      "rows": 1,
+      "action": "outside 15-70 dB"
+    },
+    {
+      "step": "invalid -> NaN",
+      "column": "min_operating_temp_c",
+      "rows": 350,
+      "action": "lower bound above 10 °C: thermostat setpoint range"
+    },
+    {
+      "step": "invalid -> NaN",
+      "column": "max_operating_temp_c",
+      "rows": 355,
+      "action": "setpoint range, negative (heating limit only) or above 55 °C"
+    },
+    {
+      "step": "sentinel -> NaN",
+      "column": "rating",
+      "rows": 707,
+      "action": "0 means 'not rated'"
+    },
+    {
+      "step": "normalise",
+      "column": "refrigerant",
+      "rows": 1824,
+      "action": "7 spellings -> 4 groups (R32, R410A, other, unknown)"
+    },
+    {
+      "step": "normalise",
+      "column": "color",
+      "rows": 1824,
+      "action": "18 colours -> white, black, grey_silver, other"
+    },
+    {
+      "step": "new column",
+      "column": "max_pipe_length_m",
+      "rows": 939,
+      "action": "parsed from 'Максимальная длина коммуникаций'"
+    },
+    {
+      "step": "invalid -> NaN",
+      "column": "max_pipe_length_m",
+      "rows": 0,
+      "action": "outside 1-100 m"
+    },
+    {
+      "step": "new column",
+      "column": "outdoor_unit_weight_kg",
+      "rows": 1437,
+      "action": "parsed from 'Вес внешнего блока'"
+    },
+    {
+      "step": "invalid -> NaN",
+      "column": "outdoor_unit_weight_kg",
+      "rows": 3,
+      "action": "outside 10-100 kg"
+    },
+    {
+      "step": "drop column",
+      "column": "warranty_months",
+      "rows": 1824,
+      "action": "always empty"
+    },
+    {
+      "step": "drop column",
+      "column": "conditioner_type",
+      "rows": 1824,
+      "action": "constant value 'сплит-система'"
+    },
+    {
+      "step": "drop column",
+      "column": "installation_type",
+      "rows": 1824,
+      "action": "constant value 'настенный'"
+    },
+    {
+      "step": "drop column",
+      "column": "city",
+      "rows": 1824,
+      "action": "constant value 'Almaty'"
+    },
+    {
+      "step": "default from name",
+      "column": "inverter",
+      "rows": 4,
+      "action": "'inverter' / 'on-off' in the product name"
+    },
+    {
+      "step": "fill 0",
+      "column": "inverter",
+      "rows": 287,
+      "action": "not published -> 0, indicator column kept"
+    },
+    {
+      "step": "fill 0",
+      "column": "wifi",
+      "rows": 151,
+      "action": "not published -> 0, indicator column kept"
+    },
+    {
+      "step": "fill 0",
+      "column": "dehumidification",
+      "rows": 612,
+      "action": "not published -> 0, indicator column kept"
+    },
+    {
+      "step": "fill from relation",
+      "column": "cooling_capacity_btu",
+      "rows": 230,
+      "action": "room area x median 343 BTU per m²"
+    },
+    {
+      "step": "fill from relation",
+      "column": "cooling_power_w",
+      "rows": 473,
+      "action": "capacity x 0.293 W per BTU"
+    },
+    {
+      "step": "fill 0",
+      "column": "heating_power_w",
+      "rows": 11,
+      "action": "no heating mode -> 0 W"
+    },
+    {
+      "step": "fill 0",
+      "column": "heating_consumption_w",
+      "rows": 14,
+      "action": "no heating mode -> 0 W"
+    },
+    {
+      "step": "fill group median",
+      "column": "heating_power_w",
+      "rows": 713,
+      "action": "median by capacity_band"
+    },
+    {
+      "step": "fill group median",
+      "column": "cooling_consumption_w",
+      "rows": 704,
+      "action": "median by ['capacity_band', 'inverter']"
+    },
+    {
+      "step": "fill group median",
+      "column": "heating_consumption_w",
+      "rows": 685,
+      "action": "median by ['capacity_band', 'inverter']"
+    },
+    {
+      "step": "fill group median",
+      "column": "min_operating_temp_c",
+      "rows": 1095,
+      "action": "median by inverter"
+    },
+    {
+      "step": "fill group median",
+      "column": "max_operating_temp_c",
+      "rows": 1107,
+      "action": "median by inverter"
+    },
+    {
+      "step": "fill group median",
+      "column": "max_pipe_length_m",
+      "rows": 885,
+      "action": "median by capacity_band"
+    },
+    {
+      "step": "fill group median",
+      "column": "outdoor_unit_weight_kg",
+      "rows": 390,
+      "action": "median by capacity_band"
+    },
+    {
+      "step": "fill mean",
+      "column": "noise_level_db",
+      "rows": 68,
+      "action": "overall mean"
+    },
+    {
+      "step": "fill median",
+      "column": "rating",
+      "rows": 707,
+      "action": "median of rated products, has_rating flag"
+    },
+    {
+      "step": "fill mode",
+      "column": "energy_efficiency_class",
+      "rows": 7,
+      "action": "mode 'A'"
+    },
+    {
+      "step": "fill default",
+      "column": "country_of_origin",
+      "rows": 695,
+      "action": "'unknown' category"
+    },
+    {
+      "step": "new feature",
+      "column": "log_price",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "capacity_kw",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "btu_per_m2",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "eer",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "energy_class_rank",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "operating_temp_range_c",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "low_temp_heating",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "kit_in_name",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "gift_in_name",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "log_reviews",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "multi_seller",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "brand_product_count",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "brand_group",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "country_group",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "new feature",
+      "column": "second_collection_day",
+      "rows": 1824,
+      "action": "derived"
+    },
+    {
+      "step": "flag outliers",
+      "column": "price_kzt",
+      "rows": 6,
+      "action": "log price outside IQR fences (55,818-935,215 KZT)"
+    }
+  ]
+}
