@@ -7,8 +7,21 @@ Academic project for *Python for Data Engineering*. The goal is to analyse the a
 | 11 | Data scraping | implemented |
 | 12 | Matplotlib & Seaborn: exploratory data analysis | implemented |
 | 13 | Data preprocessing | implemented |
-| 14 | Scikit-learn | – |
-| 15 | Final project | – |
+| 14 | Scikit-learn | implemented in the final project |
+| 15 | Final project: price prediction model | implemented |
+
+## Final project: quick start
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+python pipeline.py run-all --skip-scrape          # prepare -> cross-validate -> test -> save model (~10 s)
+python pipeline.py predict --file data/new_records.csv --out reports/predictions.csv
+python pipeline.py predict --record brand=Midea room_area_m2=35 cooling_capacity_btu=12000 inverter=true wifi=true
+```
+
+**Task:** predict `price_kzt`, the price of a wall-mounted air conditioner in Almaty, from its brand and specifications (regression). **Final model:** Ridge regression on ln(price), every brand one-hot encoded, chosen by 5-fold cross-validation. **Test set (361 products):** MAE 50,104 KZT (MAPE 15.9 %, R² 0.55) against MAE 105,564 KZT for the baseline that always predicts the median price. The report is [`final_project.ipynb`](final_project.ipynb).
 
 ## Data source
 
@@ -42,6 +55,9 @@ notebooks/01_data_scraping.ipynb     Week 11: how the data was collected
 notebooks/02_eda.ipynb               Week 12: exploratory data analysis (14 plots)
 notebooks/03_preprocessing.ipynb     Week 13: outliers, missing values, categorical data, new features
 notebooks/lecture13_exercises.ipynb  Week 13: Lecture 13 code, exercises 1-2, self-check answers
+final_project.ipynb                  Week 15: final project report (parts A-G)
+pipeline.py                          Week 15: one command for all stages
+models/model.joblib                  Week 15: saved final model
 data/processed/                      clean table and numeric model table (created by notebook 03)
 src/config.py                        all settings (URLs, filters, delays, columns)
 src/scraper.py                       network, rate limiting, retries, checkpoints, CLI
@@ -49,6 +65,7 @@ src/parser.py                        pure parsing functions (no network)
 src/validation.py                    data quality summary and checks
 src/eda.py                           typed analysis view and helpers for the EDA
 src/preprocessing.py                 Week 13 cleaning, imputation, encoding, features, data contract
+src/prepare.py, model.py, train.py, predict.py   Week 15 model pipeline (see "Final project")
 tests/                               pytest unit tests for parsing and validation
 tools/build_notebook.py              generates notebook 01 (then run it with nbconvert --execute)
 tools/build_eda_notebook.py          generates notebook 02
@@ -128,6 +145,58 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/lecture13_exercise
 4. **New features (16).** EER, BTU per m², operating temperature range, low-temperature heating, outdoor unit weight and pipe length parsed from `raw_specifications`, number of functions, installation-kit and gift bundles from the name, popularity transforms, brand frequency, collection day. Outdoor unit weight correlates with log(price) as strongly as capacity (Spearman 0.61).
 
 See [`reports/data_dictionary_processed.md`](reports/data_dictionary_processed.md).
+
+## Final project (Week 15)
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `python pipeline.py run-all` | Stage 1: scrapes Kaspi.kz with the Week 11 scraper (resumes from its checkpoint, one request per 10 s, waits for the robots.txt Visit-time window 04:00–08:45 UTC). Then stages 2–5: prepares the data, compares the models with 5-fold cross-validation, evaluates the best one on the test set, refits it on all records and saves `models/model.joblib`. A full scrape of ~1,830 products takes about 6 hours. |
+| `python pipeline.py run-all --ignore-visit-time` | the same without waiting for the Visit-time window (the 10 s delay is always kept) |
+| `python pipeline.py run-all --skip-scrape` | stages 2–5 with the existing raw CSV |
+| `python pipeline.py scrape` / `python pipeline.py train` | stage 1 only / stages 2–5 only |
+| `python pipeline.py predict --file data/new_records.csv --out reports/predictions.csv` | predictions for a CSV in the raw scraped format; the output is the same file plus `predicted_price_kzt` |
+| `python pipeline.py predict --record brand=LG room_area_m2=25 inverter=yes` | prediction for one record typed by hand; use the raw CSV column names |
+
+**Submission archive:** `python tools/make_submission_zip.py` builds `Yersultan_Nurdaulet_final.zip` (one folder `Yersultan_Nurdaulet_final/` with the code, notebooks, data, model, reports, README and requirements; the virtual environment, logs and scraper checkpoints are left out).
+
+Only `brand` and `room_area_m2` are required; every other column is optional and is imputed by the saved pipeline. Wrong input gives a one-line message and exit code 1, for example `Error: missing required column(s): brand`.
+
+### Files (names of the assignment → this project)
+
+| Assignment | This project | Content |
+|---|---|---|
+| `config.py` | `src/config.py` (section *Final project*) | task type, target, feature lists, paths, `RANDOM_STATE = 42` |
+| `scrape.py` | `src/scraper.py`, `src/parser.py` | Week 11 scraper |
+| `prepare.py` | `src/prepare.py` | `clean_rows()` (training table only) and `prepare()` (any table, row by row, no learned statistics) |
+| `model.py` | `src/model.py` | `IQRCapper`, the `ColumnTransformer` pipeline, the 5 compared models |
+| `train.py` | `src/train.py` | set-aside records, split, cross-validation, test evaluation, refit, saving |
+| `predict.py` | `src/predict.py` | predictions for a file or one record |
+| `pipeline.py` | `pipeline.py` | command line for all stages |
+| `data/raw.csv` | `data/raw/air_conditioners_raw.csv` | the scraped data |
+| `data/new_records.csv` | `data/new_records.csv` | 20 products set aside before training, without the price (real prices in `data/new_records_answers.csv`) |
+| `models/model.joblib` | `models/model.joblib` | fitted pipeline + feature list, required columns, test metrics |
+| `reports/` | `reports/metrics.json`, `reports/cv_results.csv`, `reports/predictions.csv`, `reports/test_predictions.csv` | results |
+| `final_project.ipynb` | `final_project.ipynb` (built by `tools/build_final_notebook.py`) | the report, parts A–G |
+
+### How leakage is avoided
+
+* `prepare()` uses only fixed rules and constants (for example 341 BTU/h per m² for a missing capacity), so it can run before the split and on one record.
+* Everything that learns from data — capping limits (`IQRCapper`), medians (`SimpleImputer`), categories (`OneHotEncoder`), means and standard deviations (`StandardScaler`) — is inside the scikit-learn pipeline and is fitted on the training set (in cross-validation: on the training folds).
+* The model is chosen by cross-validation; the test set is used once. Rating, reviews and number of sellers are not features (a new listing has none of them).
+
+### Results (5-fold cross-validation on 1,443 training products)
+
+| Model | MAE, CV (KZT) | R², CV |
+|---|---|---|
+| Baseline: median price | 97,588 ± 6,523 | −0.06 ± 0.02 |
+| Linear regression | 55,265 ± 6,513 | 0.53 ± 0.16 |
+| Linear regression, ln(price) | 50,072 ± 7,286 | 0.53 ± 0.17 |
+| Ridge, ln(price) | 50,040 ± 7,243 | 0.53 ± 0.17 |
+| **Ridge, ln(price), every brand separately** (final) | **46,973 ± 6,697** | **0.56 ± 0.18** |
+
+Limitations: one snapshot of one city; premium brands with 1–5 products are underestimated; variants of the same model (colour, bundle) can be in both the training and the test set.
 
 ## Data documentation
 

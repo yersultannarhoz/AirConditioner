@@ -99,9 +99,14 @@ def fill_with_group_median(frame: pd.DataFrame, column: str, by: str | list[str]
     return frame[column].fillna(group_median).fillna(frame[column].median())
 
 
-def capacity_from_area(frame: pd.DataFrame) -> pd.Series:
-    """Capacity, or room area x median BTU per m² where it is missing, kept inside the plausible range."""
-    btu_per_m2 = (frame["cooling_capacity_btu"] / frame["room_area_m2"]).median()
+def capacity_from_area(frame: pd.DataFrame, btu_per_m2: float | None = None) -> pd.Series:
+    """Capacity, or room area x BTU per m² where it is missing, kept inside the plausible range.
+
+    ``btu_per_m2`` defaults to the median of ``frame``; pass a constant to make the result
+    independent of the other rows (needed when one new record is prepared on its own).
+    """
+    if btu_per_m2 is None:
+        btu_per_m2 = (frame["cooling_capacity_btu"] / frame["room_area_m2"]).median()
     estimate = (frame["room_area_m2"] * btu_per_m2).round().clip(*CAPACITY_RANGE_BTU)
     return frame["cooling_capacity_btu"].fillna(estimate)
 
@@ -178,11 +183,11 @@ def clean_capacity(frame: pd.DataFrame, log: list) -> pd.DataFrame:
     return frame.assign(cooling_capacity_btu=btu.round())
 
 
-def clean_power(frame: pd.DataFrame, log: list) -> pd.DataFrame:
+def clean_power(frame: pd.DataFrame, log: list, btu_per_m2: float | None = None) -> pd.DataFrame:
     """Rescale power columns given in kW and remove values that contradict the capacity."""
     frame = frame.copy()
     # Reference capacity: published value, or the estimate from room area (always filled).
-    capacity_w = capacity_from_area(frame) * WATTS_PER_BTU
+    capacity_w = capacity_from_area(frame, btu_per_m2) * WATTS_PER_BTU
     for column in ["cooling_power_w", "heating_power_w", "cooling_consumption_w", "heating_consumption_w"]:
         in_kw = frame[column] < 20                # "2.65" instead of 2,650 W
         frame.loc[in_kw, column] *= 1000

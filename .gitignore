@@ -21,3 +21,6 @@ data/raw/sellers_counts*.jsonl
 
 # Run output of background collections
 logs/*.out
+
+# Submission archive (built by tools/make_submission_zip.py)
+*.zip

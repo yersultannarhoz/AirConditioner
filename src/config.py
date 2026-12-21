@@ -135,3 +135,43 @@ SPECIFICATION_COLUMNS = [
 METADATA_COLUMNS = ["city", "scraped_at"]
 RAW_COLUMNS = ["raw_specifications"]
 ALL_COLUMNS = PRODUCT_COLUMNS + SPECIFICATION_COLUMNS + METADATA_COLUMNS + RAW_COLUMNS
+
+# ---------------------------------------------------------------------------
+# Final project: price prediction model
+# ---------------------------------------------------------------------------
+TASK_TYPE = "regression"
+TARGET = "price_kzt"
+RANDOM_STATE = 42
+TEST_SIZE = 0.2
+CV_FOLDS = 5
+# Records kept aside before training; saved without the price as new data for `predict`.
+N_NEW_RECORDS = 20
+
+MODELS_DIR = PROJECT_ROOT / "models"
+MODEL_PATH = MODELS_DIR / "model.joblib"
+NEW_RECORDS_PATH = PROJECT_ROOT / "data" / "new_records.csv"
+NEW_RECORDS_ANSWERS_PATH = PROJECT_ROOT / "data" / "new_records_answers.csv"
+METRICS_PATH = REPORTS_DIR / "metrics.json"
+CV_RESULTS_PATH = REPORTS_DIR / "cv_results.csv"
+TEST_PREDICTIONS_PATH = REPORTS_DIR / "test_predictions.csv"
+PREDICTIONS_PATH = REPORTS_DIR / "predictions.csv"
+
+# Features made by src/prepare.py. Popularity columns (rating, reviews, sellers) are
+# not used: a new listing does not have them yet, and they describe demand, not the product.
+NUMERIC_FEATURES = [
+    "room_area_m2", "cooling_capacity_btu", "eer", "energy_class_rank", "noise_level_db",
+    "min_operating_temp_c", "outdoor_unit_weight_kg", "max_pipe_length_m", "n_extra_functions",
+]
+# 0/1 flags: imputed but neither capped nor scaled, so a coefficient = effect of having the flag.
+BINARY_FEATURES = ["low_temp_heating", "kit_in_name", "gift_in_name"]
+CATEGORICAL_FEATURES = [
+    "brand", "inverter", "wifi", "heating_supported", "dehumidification",
+    "refrigerant", "country_group", "color_group",
+]
+FEATURES = NUMERIC_FEATURES + BINARY_FEATURES + CATEGORICAL_FEATURES
+# A new record must have at least these raw columns; every other column may be missing.
+REQUIRED_COLUMNS = ["brand", "room_area_m2"]
+# Brands with fewer training products than this share one "infrequent" column.
+MIN_BRAND_PRODUCTS = 20
+# Outlier capping: limits Q1 - k*IQR and Q3 + k*IQR are learned on the training set.
+CAP_IQR_FACTOR = 3.0
