@@ -1,0 +1,80 @@
+{
+  "task_type": "regression",
+  "target": "price_kzt",
+  "rows": {
+    "raw": 1827,
+    "clean": 1824,
+    "new_records_set_aside": 20,
+    "train": 1443,
+    "test": 361
+  },
+  "rows_removed": {
+    "exact duplicates": 0,
+    "duplicate product_id": 0,
+    "no price": 0,
+    "out of scope (cold-room units)": 2,
+    "price below 40,000 KZT": 1
+  },
+  "chosen_model": "ridge_log_all_brands",
+  "cross_validation": [
+    {
+      "model": "baseline_median",
+      "mae_mean": 97588.0806,
+      "mae_std": 6523.3391,
+      "rmse_mean": 145090.1639,
+      "rmse_std": 23720.5199,
+      "r2_mean": -0.0627,
+      "r2_std": 0.0233
+    },
+    {
+      "model": "linear",
+      "mae_mean": 55264.6717,
+      "mae_std": 6513.0387,
+      "rmse_mean": 98221.8089,
+      "rmse_std": 32921.0728,
+      "r2_mean": 0.5275,
+      "r2_std": 0.1565
+    },
+    {
+      "model": "linear_log_target",
+      "mae_mean": 50072.2596,
+      "mae_std": 7285.6192,
+      "rmse_mean": 97913.5337,
+      "rmse_std": 34141.775,
+      "r2_mean": 0.5309,
+      "r2_std": 0.1677
+    },
+    {
+      "model": "ridge_log_target",
+      "mae_mean": 50039.9574,
+      "mae_std": 7242.9856,
+      "rmse_mean": 97907.5752,
+      "rmse_std": 34098.406,
+      "r2_mean": 0.5309,
+      "r2_std": 0.1673
+    },
+    {
+      "model": "ridge_log_all_brands",
+      "mae_mean": 46972.5235,
+      "mae_std": 6697.0814,
+      "rmse_mean": 94298.0968,
+      "rmse_std": 35050.0249,
+      "r2_mean": 0.5645,
+      "r2_std": 0.1759
+    }
+  ],
+  "test": {
+    "mae": 50104.32825339573,
+    "rmse": 116757.94784091417,
+    "r2": 0.554003601587574,
+    "mape": 0.1588239952720958
+  },
+  "test_baseline_median": {
+    "mae": 105563.53185595568,
+    "rmse": 180777.53811244702,
+    "r2": -0.06917151771763441,
+    "mape": 0.3725498671808716
+  },
+  "test_median_price_kzt": 232280.0,
+  "model_path": "models/model.joblib"
+}
